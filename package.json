@@ -2,7 +2,7 @@
   "name": "jsp-formatter",
   "displayName": "JSP Formatter",
   "description": "Format JSP files with HTML, JavaScript, Java, CSS, and JSP-specific syntax support",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "",
   "engines": {
     "vscode": "^1.108.1"
@@ -15,8 +15,13 @@
     "languages": [
       {
         "id": "jsp",
-        "aliases": ["JSP", "jsp"],
-        "extensions": [".jsp"],
+        "aliases": [
+          "JSP",
+          "jsp"
+        ],
+        "extensions": [
+          ".jsp"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -42,15 +47,15 @@
     "test": "vscode-test"
   },
   "devDependencies": {
+     "@types/mocha": "^10.0.10",
+    "@types/node": "^22.19.15",
     "@types/vscode": "^1.108.1",
-    "@types/mocha": "^10.0.10",
-    "@types/node": "22.x",
-    "typescript-eslint": "^8.52.0",
-    "eslint": "^9.39.2",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2",
     "esbuild": "^0.27.2",
+    "eslint": "^9.39.2",
     "npm-run-all": "^4.1.5",
     "typescript": "^5.9.3",
-    "@vscode/test-cli": "^0.0.12",
-    "@vscode/test-electron": "^2.5.2"
+    "typescript-eslint": "^8.52.0"
   }
 }

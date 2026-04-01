@@ -71,7 +71,24 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
                     indentLevel++;
                     i++;
                     while (i < lines.length && !lines[i].trim().endsWith('%>')) {
-                        formattedLines.push(indent.repeat(indentLevel) + lines[i].trim());
+                        let javaLine = lines[i].trim();
+                        
+                        // Check if this is a } else if/} else/} catch pattern
+                        const isElsePattern = /^\}\s*(else\s*if|else|catch)\b/.test(javaLine);
+                        
+                        if (javaLine.startsWith('}')) {
+                            indentLevel--;
+                            formattedLines.push(indent.repeat(Math.max(0, indentLevel)) + javaLine);
+                            if (isElsePattern && javaLine.endsWith('{')) {
+                                indentLevel++;
+                            }
+                        } else if (javaLine.endsWith('{')) {
+                            formattedLines.push(indent.repeat(indentLevel) + javaLine);
+                            indentLevel++;
+                        } else {
+                            formattedLines.push(indent.repeat(indentLevel) + javaLine);
+                        }
+                        
                         i++;
                     }
                     if (i < lines.length) {
@@ -89,26 +106,29 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
                     indentLevel++;
                     i++;
                     while (i < lines.length && !lines[i].trim().endsWith('%>')) {
-                        const scriptletLine = lines[i].trim();
-                        // Handle Java code indentation within scriptlets
-                        if (scriptletLine.endsWith('{')) {
+                        let scriptletLine = lines[i].trim();
+                        
+                        // Check if this is a } else if/} else/} catch pattern
+                        const isElsePattern = /^\}\s*(else\s*if|else|catch)\b/.test(scriptletLine);
+                        
+                        if (scriptletLine.startsWith('}')) {
+                            indentLevel--;
+                            formattedLines.push(indent.repeat(Math.max(0, indentLevel)) + scriptletLine);
+                            if (isElsePattern && scriptletLine.endsWith('{')) {
+                                indentLevel++;
+                            }
+                        } else if (scriptletLine.endsWith('{')) {
                             formattedLines.push(indent.repeat(indentLevel) + scriptletLine);
                             indentLevel++;
-                        } else if (scriptletLine.startsWith('}')) {
-                            indentLevel--;
-                            formattedLines.push(indent.repeat(indentLevel) + scriptletLine);
                         } else {
                             formattedLines.push(indent.repeat(indentLevel) + scriptletLine);
                         }
+                        
                         i++;
                     }
                     if (i < lines.length) {
-                        const closingLine = lines[i].trim();
-                        if (closingLine.startsWith('}')) {
-                            indentLevel--;
-                        }
                         indentLevel--;
-                        formattedLines.push(indent.repeat(indentLevel) + closingLine);
+                        formattedLines.push(indent.repeat(indentLevel) + lines[i].trim());
                     }
                 }
                 continue;
@@ -143,16 +163,25 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
                     indentLevel++;
                     i++;
                     while (i < lines.length && !lines[i].trim().match(/<\/script>/i)) {
-                        const scriptLine = lines[i].trim();
-                        if (scriptLine.endsWith('{')) {
+                        let scriptLine = lines[i].trim();
+                        
+                        // Check if this is a } else if/} else/} catch pattern
+                        const isElsePattern = /^\}\s*(else\s*if|else|catch)\b/.test(scriptLine);
+                        
+                        if (scriptLine.startsWith('}')) {
+                            indentLevel--;
+                            formattedLines.push(indent.repeat(Math.max(0, indentLevel)) + scriptLine);
+                            // For } else if/else/catch, don't double-decrement
+                            if (isElsePattern && scriptLine.endsWith('{')) {
+                                indentLevel++;
+                            }
+                        } else if (scriptLine.endsWith('{')) {
                             formattedLines.push(indent.repeat(indentLevel) + scriptLine);
                             indentLevel++;
-                        } else if (scriptLine.startsWith('}')) {
-                            indentLevel--;
-                            formattedLines.push(indent.repeat(indentLevel) + scriptLine);
                         } else {
                             formattedLines.push(indent.repeat(indentLevel) + scriptLine);
                         }
+                        
                         i++;
                     }
                     if (i < lines.length) {

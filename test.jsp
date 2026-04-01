@@ -1,23 +1,18 @@
 <%@page contentType="text/html"%>
 <html>
-<head>
-<title>Test JSP</title>
-<style>
-body {
-background-color: white;
-}
-</style>
+    <head>
+        <title>Test JSP</title>
 </head>
 <body>
-<h1>Hello World</h1>
-<%
-String message = "Test";
-out.println(message);
-%>
 <script>
-function test() {
-console.log("test");
+function ouvrirPopup(type) {
+if (type === "departement") {
+console.log("departement");
+} else if (type === "commune") {
+console.log("commune");
+} else if (type === "voie") {
+console.log("voie");
+} else {
+console.log("autre");
 }
-</script>
-</body>
-</html>
+}
