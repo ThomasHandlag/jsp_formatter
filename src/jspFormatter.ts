@@ -90,24 +90,20 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
                     i++;
                     while (i < lines.length && !lines[i].trim().endsWith('%>')) {
                         const scriptletLine = lines[i].trim();
-                        // Handle Java code indentation within scriptlets
-                        if (scriptletLine.endsWith('{')) {
-                            formattedLines.push(indent.repeat(indentLevel) + scriptletLine);
-                            indentLevel++;
-                        } else if (scriptletLine.startsWith('}')) {
-                            indentLevel--;
-                            formattedLines.push(indent.repeat(indentLevel) + scriptletLine);
-                        } else {
-                            formattedLines.push(indent.repeat(indentLevel) + scriptletLine);
-                        }
+                        indentLevel = this.formatBraceScopedLine(
+                            scriptletLine,
+                            indentLevel,
+                            indent,
+                            formattedLines
+                        );
                         i++;
                     }
                     if (i < lines.length) {
                         const closingLine = lines[i].trim();
                         if (closingLine.startsWith('}')) {
-                            indentLevel--;
+                            indentLevel = Math.max(0, indentLevel - 1);
                         }
-                        indentLevel--;
+                        indentLevel = Math.max(0, indentLevel - 1);
                         formattedLines.push(indent.repeat(indentLevel) + closingLine);
                     }
                 }
@@ -144,19 +140,16 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
                     i++;
                     while (i < lines.length && !lines[i].trim().match(/<\/script>/i)) {
                         const scriptLine = lines[i].trim();
-                        if (scriptLine.endsWith('{')) {
-                            formattedLines.push(indent.repeat(indentLevel) + scriptLine);
-                            indentLevel++;
-                        } else if (scriptLine.startsWith('}')) {
-                            indentLevel--;
-                            formattedLines.push(indent.repeat(indentLevel) + scriptLine);
-                        } else {
-                            formattedLines.push(indent.repeat(indentLevel) + scriptLine);
-                        }
+                        indentLevel = this.formatBraceScopedLine(
+                            scriptLine,
+                            indentLevel,
+                            indent,
+                            formattedLines
+                        );
                         i++;
                     }
                     if (i < lines.length) {
-                        indentLevel--;
+                        indentLevel = Math.max(0, indentLevel - 1);
                         formattedLines.push(indent.repeat(indentLevel) + lines[i].trim());
                     }
                 }
@@ -171,19 +164,16 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
                     i++;
                     while (i < lines.length && !lines[i].trim().match(/<\/style>/i)) {
                         const styleLine = lines[i].trim();
-                        if (styleLine.endsWith('{')) {
-                            formattedLines.push(indent.repeat(indentLevel) + styleLine);
-                            indentLevel++;
-                        } else if (styleLine.startsWith('}')) {
-                            indentLevel--;
-                            formattedLines.push(indent.repeat(indentLevel) + styleLine);
-                        } else {
-                            formattedLines.push(indent.repeat(indentLevel) + styleLine);
-                        }
+                        indentLevel = this.formatBraceScopedLine(
+                            styleLine,
+                            indentLevel,
+                            indent,
+                            formattedLines
+                        );
                         i++;
                     }
                     if (i < lines.length) {
-                        indentLevel--;
+                        indentLevel = Math.max(0, indentLevel - 1);
                         formattedLines.push(indent.repeat(indentLevel) + lines[i].trim());
                     }
                 }
@@ -192,7 +182,7 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
 
             // Handle closing tags
             if (line.startsWith('</')) {
-                indentLevel--;
+                indentLevel = Math.max(0, indentLevel - 1);
                 formattedLines.push(indent.repeat(Math.max(0, indentLevel)) + line);
                 continue;
             }
@@ -222,5 +212,23 @@ export class JSPFormatter implements vscode.DocumentFormattingEditProvider {
         }
 
         return formattedLines.join('\n');
+    }
+
+    private formatBraceScopedLine(
+        line: string,
+        indentLevel: number,
+        indent: string,
+        formattedLines: string[]
+    ): number {
+        const leadingClosingBraces = line.match(/^}+/)?.[0].length ?? 0;
+        let nextIndentLevel = Math.max(0, indentLevel - leadingClosingBraces);
+
+        formattedLines.push(indent.repeat(nextIndentLevel) + line);
+
+        if (line.endsWith('{')) {
+            nextIndentLevel++;
+        }
+
+        return nextIndentLevel;
     }
 }
